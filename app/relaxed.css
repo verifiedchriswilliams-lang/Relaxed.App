@@ -704,6 +704,27 @@ html.vh-booting body::before {
 [data-brand="relaxed"] .vh-orb.up {
   transform: translate(-50%, -50%) translateY(-30%);
 }
+/* Composing → player cross-dissolve. On handoff the overlay fades out while the player screen
+   fades in; the orb glides from its raised composing spot DOWN onto the player orb's resting
+   position and shrinks to the player orb's size (≈300px vs the overlay's 56vh), so the two orbs
+   overlap during the fade and it reads as one orb settling into the session, not a cut.
+   (-18.6% + scale 0.634 lands it on the player orb on a typical phone; the dissolve absorbs any
+   residual offset on other heights.) */
+[data-brand="relaxed"] .vh-orb.to-player {
+  transform: translate(-50%, -50%) translateY(-18.6%) scale(0.634);
+  transition: transform 0.85s var(--rx-ease-soft, ease);
+}
+[data-brand="relaxed"] .vh.vh-handoff {
+  opacity: 0;
+  transition: opacity 0.8s var(--rx-ease-soft, ease);
+  pointer-events: none;
+}
+/* The composing copy clears quickly so it doesn't sit over the player's "breathe in" while the
+   orb takes its slower settle; only the orb lingers through the dissolve. */
+[data-brand="relaxed"] .vh.vh-handoff .vh-zone {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
 [data-brand="relaxed"] .vh-orb > * {
   width: 100%;
   height: 100%;
@@ -1063,7 +1084,9 @@ html.vh-booting body::before {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-brand="relaxed"] .vh-orb {
+  [data-brand="relaxed"] .vh-orb,
+  [data-brand="relaxed"] .vh-orb.to-player,
+  [data-brand="relaxed"] .vh.vh-handoff {
     transition-duration: 0.2s;
   }
   [data-brand="relaxed"] .vh-zone,

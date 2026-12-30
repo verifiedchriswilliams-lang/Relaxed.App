@@ -454,6 +454,10 @@ export default function Home() {
   // The voiced first run is a full guided overlay (VoicedHello). `helloReturning` opens
   // it on the welcome-back step for someone who already has a name + history.
   const [helloReturning, setHelloReturning] = useState(false);
+  // Composing→player cross-dissolve: when the voiced overlay hands off to the player, it stays
+  // mounted and fades out (gliding the orb down onto the player orb's resting spot) while the
+  // player fades in, instead of unmounting abruptly. True only during that short handoff window.
+  const [helloHandoff, setHelloHandoff] = useState(false);
   // Whether the voiced experience is on for this session (env flag or ?voiced override).
   // Resolved once on mount (client-only) so the render gates below stay consistent.
   const [voicedEnabled, setVoicedEnabled] = useState(false);
@@ -1477,9 +1481,19 @@ export default function Home() {
       setScript("");
       setNote("");
       setIsPreview(false);
-      if (fromVoiced) setHello(false); // dismiss the voiced overlay straight into the player
-      setScreen("player");
-      startPlayback([]);
+      if (fromVoiced) {
+        // Same cross-dissolve as the composed path (no composing beat, so it's a quick settle).
+        setHelloHandoff(true);
+        setScreen("player");
+        startPlayback([]);
+        window.setTimeout(() => {
+          setHello(false);
+          setHelloHandoff(false);
+        }, 950);
+      } else {
+        setScreen("player");
+        startPlayback([]);
+      }
       return;
     }
 
@@ -1543,9 +1557,21 @@ export default function Home() {
       window.clearTimeout(stepA);
       window.clearTimeout(stepB);
       await finishComposing();
-      if (fromVoiced) setHello(false); // dismiss the voiced overlay straight into the player
-      setScreen("player");
-      startPlayback(Array.isArray(data.segments) ? data.segments : []);
+      if (fromVoiced) {
+        // Cross-dissolve into the session: keep the overlay mounted and fade it out while the
+        // player fades in; the orb glides from its raised composing spot down onto the player
+        // orb (see .vh-handoff / .vh-orb.to-player), so it settles in rather than cutting.
+        setHelloHandoff(true);
+        setScreen("player");
+        startPlayback(Array.isArray(data.segments) ? data.segments : []);
+        window.setTimeout(() => {
+          setHello(false);
+          setHelloHandoff(false);
+        }, 950);
+      } else {
+        setScreen("player");
+        startPlayback(Array.isArray(data.segments) ? data.segments : []);
+      }
     } catch (e) {
       window.clearTimeout(stepA);
       window.clearTimeout(stepB);
@@ -2577,9 +2603,11 @@ export default function Home() {
 
       {/* Voiced first run (relaxed): the load screen's "r" (the intro's first frame) → tap →
           stem-to-orb video → the orb guides setup. The orb reacts only to the app's own
-          voice (agent or TTS), never the mic. */}
-      {IS_RELAXED && hello && screen === "setup" && (
+          voice (agent or TTS), never the mic. Stays mounted through the player handoff
+          (helloHandoff) so it can cross-dissolve instead of cutting. */}
+      {IS_RELAXED && hello && (screen === "setup" || helloHandoff) && (
         <VoicedHello
+          handoff={helloHandoff}
           isReturning={helloReturning}
           knownName={name}
           lastSession={

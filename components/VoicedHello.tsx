@@ -45,6 +45,9 @@ export interface LastSessionLite {
 }
 
 export interface VoicedHelloProps {
+  /** Player handoff in progress: the app has switched to the player and is cross-dissolving.
+   *  Fade this overlay out and glide the orb down onto the player orb's resting spot. */
+  handoff?: boolean;
   /** Returning user (has a stored name + a last session): open on the welcome-back step. */
   isReturning?: boolean;
   knownName?: string;
@@ -140,6 +143,7 @@ const PREM_MALE: VoiceOpt[] = PREMIUM_VOICES_MALE.map((v) => ({
 }));
 
 export default function VoicedHello({
+  handoff = false,
   isReturning = false,
   knownName = "",
   lastSession = null,
@@ -673,10 +677,14 @@ export default function VoicedHello({
     tab === "her" ? [...FREE_FEMALE, ...PREM_FEMALE] : tab === "him" ? [...FREE_MALE, ...PREM_MALE] : [];
 
   return (
-    <div className="vh" role="dialog" aria-label="Welcome to relaxed">
+    <div
+      className={`vh${handoff ? " vh-handoff" : ""}`}
+      role="dialog"
+      aria-label="Welcome to relaxed"
+    >
       {dbg && (
         <div className="vh-dbg" aria-hidden="true">
-          build:nov18-a · mic:{micResult} · agent:{agentState}
+          build:nov18-b · mic:{micResult} · agent:{agentState}
           {agentErr ? ` (${agentErr})` : ""} · mode:{agentMode || "-"}
         </div>
       )}
@@ -733,7 +741,7 @@ export default function VoicedHello({
 
       {step !== "load" && step !== "intro" && (
         <div
-          className={`vh-orb vh-orb-in${orbUp ? " up" : ""}`}
+          className={`vh-orb vh-orb-in${orbUp ? " up" : ""}${handoff ? " to-player" : ""}`}
         >
           <RingOrb
             mode={orbMode}

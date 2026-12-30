@@ -95,11 +95,18 @@ _As of 2026-10-08._
   "composing your session" + the step rows. The page composes underneath while the voiced
   overlay stays up (it skips the classic `generating` screen for the voiced path via a
   `fromVoiced` flag through `begin`/`startSession`), then dismisses straight into the player
-  once ready. This removes the hard flash between "begin session" and composing. **Deferred
-  (known, flag off):** the composing→player handoff still cuts (overlay orb → centred player
-  orb); soundscape/voice previews are louder than the agent voice; the agent keeps talking over
-  the preview auditions (should fall quiet while previewing); and post-session / second-visit
-  navigation back to the orb conversation (currently lands on the classic text UI).
+  once ready. This removes the hard flash between "begin session" and composing.
+  **Smooth composing→player handoff (2026-11-18, flag still off):** the overlay no longer cuts
+  to the player. When the session is ready it stays mounted for a short window (`helloHandoff`)
+  and cross-dissolves: the overlay fades out while the player fades in, and the orb glides from
+  its raised composing spot DOWN onto the player orb's resting position and shrinks to match
+  (`.vh-orb.to-player`: translateY −18.6% + scale 0.634 lands it on the player orb on a typical
+  phone), so it reads as one orb settling into the session as the mandala core dissolves into
+  the quieted core + soundscape motif. The composing copy fades fast (0.3s) so it doesn't sit
+  over the player's "breathe in". **Deferred (known, flag off):** soundscape/voice previews are
+  louder than the agent voice; the agent keeps talking over the preview auditions (should fall
+  quiet while previewing); and post-session / second-visit navigation back to the orb
+  conversation (currently lands on the classic text UI).
 - Nothing in Apple review. **1.4.2 approved and launched 2026-10-08** (start-from-watch +
   watch-face widget + setup-screen layout). 1.4.1 released 2026-10-04 (expedited). The web
   continues to deploy continuously on push to `main`.
